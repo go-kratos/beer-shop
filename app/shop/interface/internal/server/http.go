@@ -33,6 +33,10 @@ func NewWhiteListMatcher() selector.MatchFunc {
 
 // NewHTTPServer new an HTTP server.
 func NewHTTPServer(c *conf.Server, ac *conf.Auth, logger log.Logger, tp *tracesdk.TracerProvider, s *service.ShopInterface) *http.Server {
+	if ac.ApiKey == "" {
+		panic("auth.api_key must be configured with a strong random key")
+	}
+
 	var opts = []http.ServerOption{
 		http.Middleware(
 			recovery.Recovery(),
