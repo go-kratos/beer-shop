@@ -16,6 +16,10 @@ import (
 
 // NewGRPCServer new a gRPC server.
 func NewGRPCServer(c *conf.Server, ac *conf.Auth, logger log.Logger, tp *tracesdk.TracerProvider, s *service.UserService) *grpc.Server {
+	if ac.Key == "" {
+		panic("auth.key must be configured with a strong random key")
+	}
+
 	var opts = []grpc.ServerOption{
 		grpc.Middleware(
 			recovery.Recovery(),
