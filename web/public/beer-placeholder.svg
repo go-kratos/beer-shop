@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 720">
+  <rect width="600" height="720" fill="#e9e3d6"/>
+  <circle cx="300" cy="315" r="126" fill="#d9c9ab"/>
+  <path d="M251 218h98l-12 236h-74z" fill="#173f35" opacity=".88"/>
+  <path d="M263 194h74v48h-74z" fill="#b98435"/>
+  <text x="300" y="535" text-anchor="middle" fill="#173f35" font-family="Georgia,serif" font-size="34" letter-spacing="8">MALT</text>
+</svg>

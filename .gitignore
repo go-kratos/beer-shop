@@ -136,3 +136,14 @@ fabric.properties
 
 # End of https://www.toptal.com/developers/gitignore/api/go,jetbrains,vscode
 .idea/*
+
+# Local tooling, runtime configuration and build output
+.cache/
+.env
+.env.*
+!.env.example
+/bin/
+/coverage.out
+**/node_modules/
+**/dist/
+*.log

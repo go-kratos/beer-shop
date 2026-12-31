@@ -1,0 +1,61 @@
+syntax = "proto3";
+
+package beershop.conf;
+
+option go_package = "github.com/go-kratos/beer-shop/internal/conf;conf";
+
+import "google/protobuf/duration.proto";
+
+message Bootstrap {
+  Server server = 1;
+  Database database = 2;
+  Redis redis = 3;
+  Auth auth = 4;
+  Seed seed = 5;
+}
+
+message Server {
+  Endpoint http = 1;
+  Endpoint grpc = 2;
+  repeated string cors_origins = 3;
+}
+
+message Endpoint {
+  string network = 1;
+  string address = 2;
+  google.protobuf.Duration timeout = 3;
+}
+
+message Database {
+  string source = 1;
+  int32 max_open_conns = 2;
+  int32 max_idle_conns = 3;
+  google.protobuf.Duration startup_timeout = 4;
+}
+
+message Redis {
+  bool enabled = 1;
+  string address = 2;
+  string password = 3;
+  int32 db = 4;
+}
+
+message Auth {
+  JWT jwt = 1;
+  message JWT {
+    string secret = 1;
+    string issuer = 2;
+    string audience = 3;
+    google.protobuf.Duration expires_in = 4;
+  }
+}
+
+message Seed {
+  Account admin = 1;
+  Account demo = 2;
+  message Account {
+    string email = 1;
+    string password = 2;
+    string name = 3;
+  }
+}

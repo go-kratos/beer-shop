@@ -1,0 +1,126 @@
+name: beer-shop
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+services:
+  postgres:
+    image: postgres:19.0-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-beer_shop}
+      POSTGRES_USER: ${POSTGRES_USER:-beer_shop}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-beer_shop_local_only}
+    volumes:
+      # PG18+ VOLUME layout; PG19 stores data in ./19/docker below this mount.
+      - postgres-data:/var/lib/postgresql
+    shm_size: 128mb
+    command:
+      - postgres
+      - -c
+      - shared_buffers=128MB
+      - -c
+      - max_connections=50
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    logging: *default-logging
+
+  redis:
+    image: redis:8.12.2-alpine
+    restart: unless-stopped
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --maxmemory
+      - 96mb
+      - --maxmemory-policy
+      - allkeys-lru
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-h", "127.0.0.1", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+    logging: *default-logging
+
+  api:
+    image: beer-shop-api:local
+    build:
+      context: .
+      dockerfile: deploy/build/api.Dockerfile
+    restart: unless-stopped
+    environment:
+      KRATOS_DATABASE_SOURCE: host=postgres port=5432 user=${POSTGRES_USER:-beer_shop} password=${POSTGRES_PASSWORD:-beer_shop_local_only} dbname=${POSTGRES_DB:-beer_shop} sslmode=${POSTGRES_SSLMODE:-disable}
+      KRATOS_REDIS_ADDR: ${KRATOS_REDIS_ADDR:-redis:6379}
+      KRATOS_AUTH_JWT_SECRET: ${KRATOS_AUTH_JWT_SECRET:-beer-shop-local-jwt-secret-change-me-0123456789abcdef0123456789abcdef}
+      KRATOS_AUTH_JWT_ISSUER: ${KRATOS_AUTH_JWT_ISSUER:-beer-shop}
+      KRATOS_AUTH_JWT_AUDIENCE: ${KRATOS_AUTH_JWT_AUDIENCE:-beer-shop-web}
+      KRATOS_SEED_ADMIN_EMAIL: ${KRATOS_SEED_ADMIN_EMAIL:-admin@beer.shop}
+      KRATOS_SEED_ADMIN_PASSWORD: ${KRATOS_SEED_ADMIN_PASSWORD:-Admin123!}
+      KRATOS_SEED_DEMO_EMAIL: ${KRATOS_SEED_DEMO_EMAIL:-demo@beer.shop}
+      KRATOS_SEED_DEMO_PASSWORD: ${KRATOS_SEED_DEMO_PASSWORD:-Demo123!}
+    expose:
+      - "8000"
+      - "9000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      # Redis is optional for core shopping flows; do not block API startup on it.
+      redis:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8000/healthz || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 30s
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging: *default-logging
+
+  web:
+    image: beer-shop-web:local
+    build:
+      context: .
+      dockerfile: deploy/build/web.Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8080}:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/healthz || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 10s
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+      - /var/cache/nginx:size=32m,mode=1777
+      - /var/run:size=1m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging: *default-logging
+
+volumes:
+  postgres-data:
+  redis-data:

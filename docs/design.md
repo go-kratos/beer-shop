@@ -1,94 +1,23 @@
-# Design
-This project is a demonstration for building microservices system with golang and Kratos framework. 
-It simulates an e-commerce website that sells beers.
+# Architecture
 
-## Features
-* Shows the project layout in mono-repo. (Which is different from the structures created with kratos-layout) 
-* Presents the practice of multiple services' communication.
-* Examples for kratos integrated with many infrastructure services such as databases, caches and message queues.
-* This project is just a toy for simulating microservices scenario, feel free to play with it
+Beer Shop is a deployable craft-beer storefront and administration application built with Kratos v3.
 
-## Components
-this section describes the components in this repository.
+The former collection of incomplete microservice shells has been consolidated into a **modular monolith**. Authentication, catalog, cart, addresses, orders, payment, and administration remain separate domain modules, while checkout and inventory updates share one PostgreSQL transaction. Protobuf contracts and repository interfaces preserve clear boundaries for future service extraction.
 
-### `/api/`
-All the API `.proto` files and generated `.go` files are in this directory.
-The directory structure is same as `/app/`.
+## Stack
 
-### `/app/`
-All the actual services source codes are located in there.
+- Go 1.27, Kratos v3, GORM, PostgreSQL, optional Redis cache/rate limiting
+- Protobuf-first HTTP and gRPC APIs with OpenAPI generation
+- React 19, TypeScript 7, Vite 8, Ant Design 6
+- TanStack Query for server state and Zustand for client state
+- Multi-stage container builds, Docker Compose, and Nginx
 
-#### Service: `/app/catalog/service`
-##### Functions
-This service maintained all the beers which are selling in this shop.
-##### Features
-* Integration for Ent
-* Service Registration
+## Layering
 
-#### Service: `/app/cart/service`
-##### Functions
-The cart service, which can store the beers that users want to buy.
-##### Features
-* Integration for MongoDB
-* Service Registration
+`service -> biz <- data` is the only allowed dependency direction. Domain objects and repository interfaces live in `internal/biz`; GORM persistence objects and implementations live in `internal/data`; Protobuf conversion and request validation live in `internal/service`.
 
-#### Service: `/app/user/service`
-##### Functions
-The user service, which holds the users' information.
-##### Features
-* Integration for Ent
-* Service Registration
+Checkout runs in one database transaction: load the authenticated user's address and cart, lock products, validate current prices and stock, create order/item snapshots, decrement stock, and clear the cart. Any failure rolls everything back. Cancelling a pending-payment order restores stock in a transaction.
 
-#### Service: `/app/shipping/service`
-##### Functions
-This service stimulates a MQ producer. It will put the shipping package messages to the message queue.
-##### Features
-* Integration for MQ
-* Service Registration
+All monetary values are integer CNY cents. User IDs come from verified JWT claims rather than request payloads. Administrative operations require the ADMIN role. The mock payment provider exists solely to demonstrate the order lifecycle and never handles card numbers or CVV.
 
-#### Job: `/app/courier/job`
-##### Functions
-This service stimulates a MQ consumer. It will receive(consume) the messages from the message queue.
-##### Features
-* Integration for MQ
-
-#### Service: `/app/order/service`
-##### Functions
-The order service, which holds the users' order.
-##### Features
-* Integration for GORM
-* Service Registration
-
-#### Service: `/app/payment/service`
-##### Functions
-Just a stimulation of payment authentication.
-##### Features
-* Service Registration
-
-#### Admin: `/app/shop/admin`
-##### Functions
-The backend for frontend(BFF) service for Administrator Web UI, to manage the shop.
-##### Features
-* Service Discovery 
-* Communication with other services
-
-#### Interface: `/app/shop/interface`
-##### Functions
-The backend for frontend(BFF) service for Administrator Web UI, to manage the shop.
-##### Features
-* Service Discovery 
-* Communication with other services
-* Integration for Cache
-
-### `/pkg/`
-The common packages which used by many services. 
-
-### `/deploy/`
-The dockerfile and deployment scripts.
-
-### `/web/`
-The frontend project.
-
-## Architecture
-This is a picture of the whole architecture.
-[TBD]
+See [架构设计](design_cn.md), [API contract](refactor-contract.md), and [version matrix](versions.md) for the authoritative detailed documentation.

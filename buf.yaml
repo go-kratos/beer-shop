@@ -1,0 +1,20 @@
+version: v2
+modules:
+  - path: api
+  - path: internal
+deps:
+  - buf.build/googleapis/googleapis
+lint:
+  # Keep all standard checks except per-RPC DTO naming: this API deliberately
+  # shares wrapper types across compatible storefront and admin operations.
+  use:
+    - STANDARD
+  except:
+    - RPC_REQUEST_RESPONSE_UNIQUE
+    - RPC_REQUEST_STANDARD_NAME
+    - RPC_RESPONSE_STANDARD_NAME
+  ignore:
+    - internal/conf/conf.proto
+breaking:
+  use:
+    - FILE

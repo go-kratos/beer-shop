@@ -1,0 +1,458 @@
+syntax = "proto3";
+
+package beershop.v1;
+
+option go_package = "github.com/go-kratos/beer-shop/api/beershop/v1;v1";
+
+import "google/api/annotations.proto";
+
+message Empty {}
+
+message User {
+  int64 id = 1;
+  string email = 2;
+  string name = 3;
+  string role = 4;
+  bool active = 5;
+  string created_at = 6;
+}
+
+message Product {
+  int64 id = 1;
+  string sku = 2;
+  string name = 3;
+  string slug = 4;
+  string subtitle = 5;
+  string description = 6;
+  string story = 7;
+  string style = 8;
+  string origin = 9;
+  double abv = 10;
+  int32 ibu = 11;
+  int32 volume_ml = 12;
+  int64 price_cents = 13;
+  int64 compare_at_price_cents = 14;
+  int32 stock = 15;
+  string image_url = 16;
+  repeated string gallery_urls = 17;
+  bool featured = 18;
+  string status = 19;
+  double rating = 20;
+  string created_at = 21;
+  string updated_at = 22;
+}
+
+message CartItem {
+  int64 product_id = 1;
+  Product product = 2;
+  int32 quantity = 3;
+  int64 line_total_cents = 4;
+}
+
+message Cart {
+  repeated CartItem items = 1;
+  int32 item_count = 2;
+  int64 subtotal_cents = 3;
+  int64 shipping_cents = 4;
+  int64 discount_cents = 5;
+  int64 total_cents = 6;
+}
+
+message Address {
+  int64 id = 1;
+  string recipient = 2;
+  string phone = 3;
+  string province = 4;
+  string city = 5;
+  string detail = 6;
+  string postal_code = 7;
+  bool is_default = 8;
+}
+
+message OrderItem {
+  int64 product_id = 1;
+  string sku = 2;
+  string product_name = 3;
+  string image_url = 4;
+  int64 unit_price_cents = 5;
+  int32 quantity = 6;
+  int64 line_total_cents = 7;
+}
+
+message Order {
+  int64 id = 1;
+  string order_no = 2;
+  int64 user_id = 3;
+  optional User user = 4;
+  repeated OrderItem items = 5;
+  string status = 6;
+  string payment_status = 7;
+  string payment_method = 8;
+  int64 subtotal_cents = 9;
+  int64 shipping_cents = 10;
+  int64 discount_cents = 11;
+  int64 total_cents = 12;
+  Address shipping_address = 13;
+  string remark = 14;
+  string coupon_code = 15;
+  string created_at = 16;
+  string updated_at = 17;
+  optional string paid_at = 18;
+}
+
+message RegisterRequest {
+  string email = 1;
+  string password = 2;
+  string name = 3;
+}
+
+message LoginRequest {
+  string email = 1;
+  string password = 2;
+}
+
+message AuthReply {
+  string access_token = 1;
+  string token_type = 2;
+  int64 expires_in = 3;
+  User user = 4;
+}
+
+message UserReply { User user = 1; }
+
+message ListProductsRequest {
+  int32 page = 1;
+  int32 page_size = 2;
+  string search = 3;
+  string style = 4;
+  string sort = 5;
+  optional bool featured = 6;
+}
+
+message ListProductsReply {
+  repeated Product items = 1;
+  int64 total = 2;
+  int32 page = 3;
+  int32 page_size = 4;
+}
+
+message ProductRequest { int64 id = 1; }
+message ProductReply { Product product = 1; }
+message StylesReply { repeated string styles = 1; }
+
+message AddCartItemRequest {
+  int64 product_id = 1;
+  int32 quantity = 2;
+}
+
+message UpdateCartItemRequest {
+  int64 product_id = 1;
+  int32 quantity = 2;
+}
+
+message CartProductRequest { int64 product_id = 1; }
+
+message AddressInput {
+  string recipient = 1;
+  string phone = 2;
+  string province = 3;
+  string city = 4;
+  string detail = 5;
+  string postal_code = 6;
+  bool is_default = 7;
+}
+
+message CreateAddressRequest {
+  string recipient = 1;
+  string phone = 2;
+  string province = 3;
+  string city = 4;
+  string detail = 5;
+  string postal_code = 6;
+  bool is_default = 7;
+}
+
+message UpdateAddressRequest {
+  int64 id = 1;
+  string recipient = 2;
+  string phone = 3;
+  string province = 4;
+  string city = 5;
+  string detail = 6;
+  string postal_code = 7;
+  bool is_default = 8;
+}
+
+message AddressRequest { int64 id = 1; }
+message AddressReply { Address address = 1; }
+message ListAddressesReply { repeated Address items = 1; }
+
+message CheckoutRequest {
+  int64 address_id = 1;
+  string payment_method = 2;
+  optional string coupon_code = 3;
+  optional string remark = 4;
+}
+
+message OrderRequest { int64 id = 1; }
+message OrderReply { Order order = 1; }
+
+message ListOrdersRequest {
+  int32 page = 1;
+  int32 page_size = 2;
+}
+
+message ListOrdersReply {
+  repeated Order items = 1;
+  int64 total = 2;
+  int32 page = 3;
+  int32 page_size = 4;
+}
+
+message AdminListProductsRequest {
+  int32 page = 1;
+  int32 page_size = 2;
+  string search = 3;
+}
+
+message ProductInput {
+  string sku = 1;
+  string name = 2;
+  string slug = 3;
+  string subtitle = 4;
+  string description = 5;
+  string story = 6;
+  string style = 7;
+  string origin = 8;
+  double abv = 9;
+  int32 ibu = 10;
+  int32 volume_ml = 11;
+  int64 price_cents = 12;
+  int64 compare_at_price_cents = 13;
+  int32 stock = 14;
+  string image_url = 15;
+  repeated string gallery_urls = 16;
+  bool featured = 17;
+  string status = 18;
+  double rating = 19;
+}
+
+message CreateProductRequest {
+  string sku = 1;
+  string name = 2;
+  string slug = 3;
+  string subtitle = 4;
+  string description = 5;
+  string story = 6;
+  string style = 7;
+  string origin = 8;
+  double abv = 9;
+  int32 ibu = 10;
+  int32 volume_ml = 11;
+  int64 price_cents = 12;
+  int64 compare_at_price_cents = 13;
+  int32 stock = 14;
+  string image_url = 15;
+  repeated string gallery_urls = 16;
+  bool featured = 17;
+  string status = 18;
+  double rating = 19;
+}
+
+message UpdateProductRequest {
+  int64 id = 1;
+  string sku = 2;
+  string name = 3;
+  string slug = 4;
+  string subtitle = 5;
+  string description = 6;
+  string story = 7;
+  string style = 8;
+  string origin = 9;
+  double abv = 10;
+  int32 ibu = 11;
+  int32 volume_ml = 12;
+  int64 price_cents = 13;
+  int64 compare_at_price_cents = 14;
+  int32 stock = 15;
+  string image_url = 16;
+  repeated string gallery_urls = 17;
+  bool featured = 18;
+  string status = 19;
+  double rating = 20;
+}
+
+message AdminListOrdersRequest {
+  int32 page = 1;
+  int32 page_size = 2;
+  string status = 3;
+  string search = 4;
+}
+
+message UpdateOrderStatusRequest {
+  int64 id = 1;
+  string status = 2;
+}
+
+message ListUsersRequest {
+  int32 page = 1;
+  int32 page_size = 2;
+  string search = 3;
+}
+
+message ListUsersReply {
+  repeated User items = 1;
+  int64 total = 2;
+  int32 page = 3;
+  int32 page_size = 4;
+}
+
+message UpdateUserActiveRequest {
+  int64 id = 1;
+  bool active = 2;
+}
+
+message SalesTrendEntry {
+  string date = 1;
+  int64 revenue_cents = 2;
+  int64 orders = 3;
+}
+
+message TopProduct {
+  int64 product_id = 1;
+  string name = 2;
+  int64 quantity = 3;
+  int64 revenue_cents = 4;
+}
+
+message Dashboard {
+  int64 total_revenue_cents = 1;
+  int64 total_orders = 2;
+  int64 total_users = 3;
+  int64 total_products = 4;
+  int64 pending_orders = 5;
+  int64 low_stock_products = 6;
+  repeated SalesTrendEntry sales_trend = 7;
+  repeated Order recent_orders = 8;
+  repeated TopProduct top_products = 9;
+}
+
+service AuthService {
+  rpc Register(RegisterRequest) returns (AuthReply) {
+    option (google.api.http) = { post: "/api/v1/auth/register" body: "*" };
+  }
+  rpc Login(LoginRequest) returns (AuthReply) {
+    option (google.api.http) = { post: "/api/v1/auth/login" body: "*" };
+  }
+  rpc Me(Empty) returns (UserReply) {
+    option (google.api.http) = { get: "/api/v1/auth/me" };
+  }
+  rpc Logout(Empty) returns (Empty) {
+    option (google.api.http) = { post: "/api/v1/auth/logout" body: "*" };
+  }
+}
+
+service CatalogService {
+  rpc ListProducts(ListProductsRequest) returns (ListProductsReply) {
+    option (google.api.http) = { get: "/api/v1/products" };
+  }
+  rpc GetStyles(Empty) returns (StylesReply) {
+    option (google.api.http) = { get: "/api/v1/products/styles" };
+  }
+  rpc GetProduct(ProductRequest) returns (ProductReply) {
+    option (google.api.http) = { get: "/api/v1/products/{id}" };
+  }
+}
+
+service CartService {
+  rpc GetCart(Empty) returns (Cart) {
+    option (google.api.http) = { get: "/api/v1/cart" };
+  }
+  rpc AddItem(AddCartItemRequest) returns (Cart) {
+    option (google.api.http) = { post: "/api/v1/cart/items" body: "*" };
+  }
+  rpc UpdateItem(UpdateCartItemRequest) returns (Cart) {
+    option (google.api.http) = {
+      put: "/api/v1/cart/items/{product_id}"
+      body: "*"
+    };
+  }
+  rpc DeleteItem(CartProductRequest) returns (Cart) {
+    option (google.api.http) = { delete: "/api/v1/cart/items/{product_id}" };
+  }
+  rpc ClearCart(Empty) returns (Cart) {
+    option (google.api.http) = { delete: "/api/v1/cart" };
+  }
+}
+
+service AddressService {
+  rpc ListAddresses(Empty) returns (ListAddressesReply) {
+    option (google.api.http) = { get: "/api/v1/addresses" };
+  }
+  rpc CreateAddress(CreateAddressRequest) returns (AddressReply) {
+    option (google.api.http) = { post: "/api/v1/addresses" body: "*" };
+  }
+  rpc UpdateAddress(UpdateAddressRequest) returns (AddressReply) {
+    option (google.api.http) = { put: "/api/v1/addresses/{id}" body: "*" };
+  }
+  rpc DeleteAddress(AddressRequest) returns (Empty) {
+    option (google.api.http) = { delete: "/api/v1/addresses/{id}" };
+  }
+  rpc SetDefault(AddressRequest) returns (AddressReply) {
+    option (google.api.http) = { post: "/api/v1/addresses/{id}/default" body: "*" };
+  }
+}
+
+service OrderService {
+  rpc Checkout(CheckoutRequest) returns (OrderReply) {
+    option (google.api.http) = { post: "/api/v1/checkout" body: "*" };
+  }
+  rpc ListOrders(ListOrdersRequest) returns (ListOrdersReply) {
+    option (google.api.http) = { get: "/api/v1/orders" };
+  }
+  rpc GetOrder(OrderRequest) returns (OrderReply) {
+    option (google.api.http) = { get: "/api/v1/orders/{id}" };
+  }
+  rpc PayOrder(OrderRequest) returns (OrderReply) {
+    option (google.api.http) = { post: "/api/v1/orders/{id}/pay" body: "*" };
+  }
+  rpc CancelOrder(OrderRequest) returns (OrderReply) {
+    option (google.api.http) = { post: "/api/v1/orders/{id}/cancel" body: "*" };
+  }
+}
+
+service AdminService {
+  rpc GetDashboard(Empty) returns (Dashboard) {
+    option (google.api.http) = { get: "/api/v1/admin/dashboard" };
+  }
+  rpc ListProducts(AdminListProductsRequest) returns (ListProductsReply) {
+    option (google.api.http) = { get: "/api/v1/admin/products" };
+  }
+  rpc GetProduct(ProductRequest) returns (ProductReply) {
+    option (google.api.http) = { get: "/api/v1/admin/products/{id}" };
+  }
+  rpc CreateProduct(CreateProductRequest) returns (ProductReply) {
+    option (google.api.http) = { post: "/api/v1/admin/products" body: "*" };
+  }
+  rpc UpdateProduct(UpdateProductRequest) returns (ProductReply) {
+    option (google.api.http) = { put: "/api/v1/admin/products/{id}" body: "*" };
+  }
+  rpc DeleteProduct(ProductRequest) returns (Empty) {
+    option (google.api.http) = { delete: "/api/v1/admin/products/{id}" };
+  }
+  rpc ListOrders(AdminListOrdersRequest) returns (ListOrdersReply) {
+    option (google.api.http) = { get: "/api/v1/admin/orders" };
+  }
+  rpc GetOrder(OrderRequest) returns (OrderReply) {
+    option (google.api.http) = { get: "/api/v1/admin/orders/{id}" };
+  }
+  rpc UpdateOrderStatus(UpdateOrderStatusRequest) returns (OrderReply) {
+    option (google.api.http) = { patch: "/api/v1/admin/orders/{id}/status" body: "*" };
+  }
+  rpc ListUsers(ListUsersRequest) returns (ListUsersReply) {
+    option (google.api.http) = { get: "/api/v1/admin/users" };
+  }
+  rpc UpdateUserActive(UpdateUserActiveRequest) returns (UserReply) {
+    option (google.api.http) = { patch: "/api/v1/admin/users/{id}/active" body: "*" };
+  }
+}

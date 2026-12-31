@@ -1,36 +1,11 @@
-An online shop application, mono-repo microservices demo for kratos.
+# Beer Shop 文档
 
-本项目为一个使用kratos框架创建的，简单的微服务电商项目。
+本项目已重构为可运行、可测试、可部署的 Kratos v3 全栈商城。
 
-由于example较碎片化，未能体现出完整的项目的样子，因此我们创建了本项目，以完成如下目标：
+- [架构设计](design_cn.md)：领域、事务、安全和可用性设计。
+- [重构契约](refactor-contract.md)：HTTP API、DTO、状态机和验收范围。
+- [版本矩阵](versions.md)：锁定版本、官方来源与兼容说明。
+- [验证记录](verification.md)：真实测试、容器、业务 smoke 与浏览器验收结果。
+- [部署指南](../deploy/README.md)：本地及容器化启动方式。
 
-* 演示kratos在mono-repo中的项目结构实践（与layout创建出来的略有不同）
-* 提供多个微服务之间互相依赖调用和样例
-* 提供与各种基础设施集成和部署的样例
-* 主要为kratos框架使用演示，很多组件的设计做了简化或模拟处理，与实际的电商项目有一定出入，仅供参考
-
-具体架构请参考文档：[Design](design.md)（[设计](design_cn.md)）
-
-**ATTENTION: This project is a Work-in-Progress.**
-
-**注意，目前尚在开发，暂时无法运行，仅供代码参考。**
-
-## Kratos Mono-Repo structure
-```
-.
-├── api  // API&Error Proto files & Generated codes
-│   ├── foo
-│   │   ├── job
-│   │   └── service
-│   └── bar
-│       └── interface
-├── app  // kratos microservices projects
-│   ├── foo
-│   │   ├── job
-│   │   └── service
-│   └── bar
-│       └── interface
-├── pkg  // common used packages
-└── docs
-
-```
+在线文档中的历史版本仅用于追溯，不再描述当前代码。

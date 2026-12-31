@@ -1,0 +1,35 @@
+server:
+  http:
+    network: tcp
+    address: 0.0.0.0:8000
+    timeout: 15s
+  grpc:
+    network: tcp
+    address: 0.0.0.0:9000
+    timeout: 15s
+  cors_origins: []
+database:
+  source: host=127.0.0.1 port=5432 user=beer password=beer dbname=beer_shop sslmode=disable
+  max_open_conns: 30
+  max_idle_conns: 10
+  startup_timeout: 30s
+redis:
+  enabled: true
+  address: 127.0.0.1:6379
+  password: ""
+  db: 0
+auth:
+  jwt:
+    secret: development-only-change-me
+    issuer: beer-shop
+    audience: beer-shop-web
+    expires_in: 86400s
+seed:
+  admin:
+    email: admin@beer.shop
+    password: Admin123!
+    name: 店铺管理员
+  demo:
+    email: demo@beer.shop
+    password: Demo123!
+    name: 精酿体验官

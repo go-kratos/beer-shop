@@ -1,0 +1,15 @@
+export const queryKeys = {
+  products: (params?: unknown) => ['products', params] as const,
+  product: (id: number | string) => ['product', String(id)] as const,
+  styles: ['product-styles'] as const,
+  cart: ['cart'] as const,
+  addresses: ['addresses'] as const,
+  orders: (params?: unknown) => ['orders', params] as const,
+  order: (id: number | string) => ['order', String(id)] as const,
+  adminDashboard: ['admin', 'dashboard'] as const,
+  adminProducts: (params?: unknown) => ['admin', 'products', params] as const,
+  adminProduct: (id: number | string) => ['admin', 'product', String(id)] as const,
+  adminOrders: (params?: unknown) => ['admin', 'orders', params] as const,
+  adminOrder: (id: number | string) => ['admin', 'order', String(id)] as const,
+  adminUsers: (params?: unknown) => ['admin', 'users', params] as const,
+}

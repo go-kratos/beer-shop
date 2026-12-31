@@ -1,1 +1,13 @@
+.git
+.github
+.cache
+.env
+.env.*
 **/node_modules
+web/dist
+bin
+**/*.log
+**/.DS_Store
+app
+docs
+README.md

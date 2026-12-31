@@ -1,0 +1,1191 @@
+# Generated with protoc-gen-openapi
+# https://github.com/google/gnostic/tree/master/cmd/protoc-gen-openapi
+
+openapi: 3.0.3
+info:
+    title: ""
+    version: 0.0.1
+paths:
+    /api/v1/addresses:
+        get:
+            tags:
+                - AddressService
+            operationId: AddressService_ListAddresses
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/beershop.v1.ListAddressesReply'
+        post:
+            tags:
+                - AddressService
+            operationId: AddressService_CreateAddress
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/beershop.v1.CreateAddressRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/beershop.v1.AddressReply'
+    /api/v1/addresses/{id}:
+        put:
+            tags:
+                - AddressService
+            operationId: AddressService_UpdateAddress
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/beershop.v1.UpdateAddressRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/beershop.v1.AddressReply'
+        delete:
+            tags:
+                - AddressService
+            operationId: AddressService_DeleteAddress
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/beershop.v1.Empty'
+    /api/v1/addresses/{id}/default:
+        post:
+            tags:
+                - AddressService
+            operationId: AddressService_SetDefault
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/beershop.v1.AddressRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/beershop.v1.AddressReply'
+    /api/v1/admin/dashboard:
+        get:
+            tags:
+                - AdminService
+            operationId: AdminService_GetDashboard
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/beershop.v1.Dashboard'
+    /api/v1/admin/orders:
+        get:
+            tags:
+                - AdminService
+            operationId: AdminService_ListOrders
+            parameters:
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: status
+                  in: query
+                  schema:
+                    type: string
+                - name: search
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/beershop.v1.ListOrdersReply'
+    /api/v1/admin/orders/{id}:
+        get:
+            tags:
+                - AdminService
+            operationId: AdminService_GetOrder
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/beershop.v1.OrderReply'
+    /api/v1/admin/orders/{id}/status:
+        patch:
+            tags:
+                - AdminService
+            operationId: AdminService_UpdateOrderStatus
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/beershop.v1.UpdateOrderStatusRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/beershop.v1.OrderReply'
+    /api/v1/admin/products:
+        get:
+            tags:
+                - AdminService
+            operationId: AdminService_ListProducts
+            parameters:
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: search
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/beershop.v1.ListProductsReply'
+        post:
+            tags:
+                - AdminService
+            operationId: AdminService_CreateProduct
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/beershop.v1.CreateProductRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/beershop.v1.ProductReply'
+    /api/v1/admin/products/{id}:
+        get:
+            tags:
+                - AdminService
+            operationId: AdminService_GetProduct
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/beershop.v1.ProductReply'
+        put:
+            tags:
+                - AdminService
+            operationId: AdminService_UpdateProduct
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/beershop.v1.UpdateProductRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/beershop.v1.ProductReply'
+        delete:
+            tags:
+                - AdminService
+            operationId: AdminService_DeleteProduct
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/beershop.v1.Empty'
+    /api/v1/admin/users:
+        get:
+            tags:
+                - AdminService
+            operationId: AdminService_ListUsers
+            parameters:
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: search
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/beershop.v1.ListUsersReply'
+    /api/v1/admin/users/{id}/active:
+        patch:
+            tags:
+                - AdminService
+            operationId: AdminService_UpdateUserActive
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/beershop.v1.UpdateUserActiveRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/beershop.v1.UserReply'
+    /api/v1/auth/login:
+        post:
+            tags:
+                - AuthService
+            operationId: AuthService_Login
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/beershop.v1.LoginRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/beershop.v1.AuthReply'
+    /api/v1/auth/logout:
+        post:
+            tags:
+                - AuthService
+            operationId: AuthService_Logout
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/beershop.v1.Empty'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/beershop.v1.Empty'
+    /api/v1/auth/me:
+        get:
+            tags:
+                - AuthService
+            operationId: AuthService_Me
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/beershop.v1.UserReply'
+    /api/v1/auth/register:
+        post:
+            tags:
+                - AuthService
+            operationId: AuthService_Register
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/beershop.v1.RegisterRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/beershop.v1.AuthReply'
+    /api/v1/cart:
+        get:
+            tags:
+                - CartService
+            operationId: CartService_GetCart
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/beershop.v1.Cart'
+        delete:
+            tags:
+                - CartService
+            operationId: CartService_ClearCart
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/beershop.v1.Cart'
+    /api/v1/cart/items:
+        post:
+            tags:
+                - CartService
+            operationId: CartService_AddItem
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/beershop.v1.AddCartItemRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/beershop.v1.Cart'
+    /api/v1/cart/items/{productId}:
+        put:
+            tags:
+                - CartService
+            operationId: CartService_UpdateItem
+            parameters:
+                - name: productId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/beershop.v1.UpdateCartItemRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/beershop.v1.Cart'
+        delete:
+            tags:
+                - CartService
+            operationId: CartService_DeleteItem
+            parameters:
+                - name: productId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/beershop.v1.Cart'
+    /api/v1/checkout:
+        post:
+            tags:
+                - OrderService
+            operationId: OrderService_Checkout
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/beershop.v1.CheckoutRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/beershop.v1.OrderReply'
+    /api/v1/orders:
+        get:
+            tags:
+                - OrderService
+            operationId: OrderService_ListOrders
+            parameters:
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/beershop.v1.ListOrdersReply'
+    /api/v1/orders/{id}:
+        get:
+            tags:
+                - OrderService
+            operationId: OrderService_GetOrder
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/beershop.v1.OrderReply'
+    /api/v1/orders/{id}/cancel:
+        post:
+            tags:
+                - OrderService
+            operationId: OrderService_CancelOrder
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/beershop.v1.OrderRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/beershop.v1.OrderReply'
+    /api/v1/orders/{id}/pay:
+        post:
+            tags:
+                - OrderService
+            operationId: OrderService_PayOrder
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/beershop.v1.OrderRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/beershop.v1.OrderReply'
+    /api/v1/products:
+        get:
+            tags:
+                - CatalogService
+            operationId: CatalogService_ListProducts
+            parameters:
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: search
+                  in: query
+                  schema:
+                    type: string
+                - name: style
+                  in: query
+                  schema:
+                    type: string
+                - name: sort
+                  in: query
+                  schema:
+                    type: string
+                - name: featured
+                  in: query
+                  schema:
+                    type: boolean
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/beershop.v1.ListProductsReply'
+    /api/v1/products/styles:
+        get:
+            tags:
+                - CatalogService
+            operationId: CatalogService_GetStyles
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/beershop.v1.StylesReply'
+    /api/v1/products/{id}:
+        get:
+            tags:
+                - CatalogService
+            operationId: CatalogService_GetProduct
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/beershop.v1.ProductReply'
+components:
+    schemas:
+        beershop.v1.AddCartItemRequest:
+            type: object
+            properties:
+                productId:
+                    type: string
+                quantity:
+                    type: integer
+                    format: int32
+        beershop.v1.Address:
+            type: object
+            properties:
+                id:
+                    type: string
+                recipient:
+                    type: string
+                phone:
+                    type: string
+                province:
+                    type: string
+                city:
+                    type: string
+                detail:
+                    type: string
+                postalCode:
+                    type: string
+                isDefault:
+                    type: boolean
+        beershop.v1.AddressReply:
+            type: object
+            properties:
+                address:
+                    $ref: '#/components/schemas/beershop.v1.Address'
+        beershop.v1.AddressRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+        beershop.v1.AuthReply:
+            type: object
+            properties:
+                accessToken:
+                    type: string
+                tokenType:
+                    type: string
+                expiresIn:
+                    type: string
+                user:
+                    $ref: '#/components/schemas/beershop.v1.User'
+        beershop.v1.Cart:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/beershop.v1.CartItem'
+                itemCount:
+                    type: integer
+                    format: int32
+                subtotalCents:
+                    type: string
+                shippingCents:
+                    type: string
+                discountCents:
+                    type: string
+                totalCents:
+                    type: string
+        beershop.v1.CartItem:
+            type: object
+            properties:
+                productId:
+                    type: string
+                product:
+                    $ref: '#/components/schemas/beershop.v1.Product'
+                quantity:
+                    type: integer
+                    format: int32
+                lineTotalCents:
+                    type: string
+        beershop.v1.CheckoutRequest:
+            type: object
+            properties:
+                addressId:
+                    type: string
+                paymentMethod:
+                    type: string
+                couponCode:
+                    type: string
+                remark:
+                    type: string
+        beershop.v1.CreateAddressRequest:
+            type: object
+            properties:
+                recipient:
+                    type: string
+                phone:
+                    type: string
+                province:
+                    type: string
+                city:
+                    type: string
+                detail:
+                    type: string
+                postalCode:
+                    type: string
+                isDefault:
+                    type: boolean
+        beershop.v1.CreateProductRequest:
+            type: object
+            properties:
+                sku:
+                    type: string
+                name:
+                    type: string
+                slug:
+                    type: string
+                subtitle:
+                    type: string
+                description:
+                    type: string
+                story:
+                    type: string
+                style:
+                    type: string
+                origin:
+                    type: string
+                abv:
+                    type: number
+                    format: double
+                ibu:
+                    type: integer
+                    format: int32
+                volumeMl:
+                    type: integer
+                    format: int32
+                priceCents:
+                    type: string
+                compareAtPriceCents:
+                    type: string
+                stock:
+                    type: integer
+                    format: int32
+                imageUrl:
+                    type: string
+                galleryUrls:
+                    type: array
+                    items:
+                        type: string
+                featured:
+                    type: boolean
+                status:
+                    type: string
+                rating:
+                    type: number
+                    format: double
+        beershop.v1.Dashboard:
+            type: object
+            properties:
+                totalRevenueCents:
+                    type: string
+                totalOrders:
+                    type: string
+                totalUsers:
+                    type: string
+                totalProducts:
+                    type: string
+                pendingOrders:
+                    type: string
+                lowStockProducts:
+                    type: string
+                salesTrend:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/beershop.v1.SalesTrendEntry'
+                recentOrders:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/beershop.v1.Order'
+                topProducts:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/beershop.v1.TopProduct'
+        beershop.v1.Empty:
+            type: object
+            properties: {}
+        beershop.v1.ListAddressesReply:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/beershop.v1.Address'
+        beershop.v1.ListOrdersReply:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/beershop.v1.Order'
+                total:
+                    type: string
+                page:
+                    type: integer
+                    format: int32
+                pageSize:
+                    type: integer
+                    format: int32
+        beershop.v1.ListProductsReply:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/beershop.v1.Product'
+                total:
+                    type: string
+                page:
+                    type: integer
+                    format: int32
+                pageSize:
+                    type: integer
+                    format: int32
+        beershop.v1.ListUsersReply:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/beershop.v1.User'
+                total:
+                    type: string
+                page:
+                    type: integer
+                    format: int32
+                pageSize:
+                    type: integer
+                    format: int32
+        beershop.v1.LoginRequest:
+            type: object
+            properties:
+                email:
+                    type: string
+                password:
+                    type: string
+        beershop.v1.Order:
+            type: object
+            properties:
+                id:
+                    type: string
+                orderNo:
+                    type: string
+                userId:
+                    type: string
+                user:
+                    $ref: '#/components/schemas/beershop.v1.User'
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/beershop.v1.OrderItem'
+                status:
+                    type: string
+                paymentStatus:
+                    type: string
+                paymentMethod:
+                    type: string
+                subtotalCents:
+                    type: string
+                shippingCents:
+                    type: string
+                discountCents:
+                    type: string
+                totalCents:
+                    type: string
+                shippingAddress:
+                    $ref: '#/components/schemas/beershop.v1.Address'
+                remark:
+                    type: string
+                couponCode:
+                    type: string
+                createdAt:
+                    type: string
+                updatedAt:
+                    type: string
+                paidAt:
+                    type: string
+        beershop.v1.OrderItem:
+            type: object
+            properties:
+                productId:
+                    type: string
+                sku:
+                    type: string
+                productName:
+                    type: string
+                imageUrl:
+                    type: string
+                unitPriceCents:
+                    type: string
+                quantity:
+                    type: integer
+                    format: int32
+                lineTotalCents:
+                    type: string
+        beershop.v1.OrderReply:
+            type: object
+            properties:
+                order:
+                    $ref: '#/components/schemas/beershop.v1.Order'
+        beershop.v1.OrderRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+        beershop.v1.Product:
+            type: object
+            properties:
+                id:
+                    type: string
+                sku:
+                    type: string
+                name:
+                    type: string
+                slug:
+                    type: string
+                subtitle:
+                    type: string
+                description:
+                    type: string
+                story:
+                    type: string
+                style:
+                    type: string
+                origin:
+                    type: string
+                abv:
+                    type: number
+                    format: double
+                ibu:
+                    type: integer
+                    format: int32
+                volumeMl:
+                    type: integer
+                    format: int32
+                priceCents:
+                    type: string
+                compareAtPriceCents:
+                    type: string
+                stock:
+                    type: integer
+                    format: int32
+                imageUrl:
+                    type: string
+                galleryUrls:
+                    type: array
+                    items:
+                        type: string
+                featured:
+                    type: boolean
+                status:
+                    type: string
+                rating:
+                    type: number
+                    format: double
+                createdAt:
+                    type: string
+                updatedAt:
+                    type: string
+        beershop.v1.ProductReply:
+            type: object
+            properties:
+                product:
+                    $ref: '#/components/schemas/beershop.v1.Product'
+        beershop.v1.RegisterRequest:
+            type: object
+            properties:
+                email:
+                    type: string
+                password:
+                    type: string
+                name:
+                    type: string
+        beershop.v1.SalesTrendEntry:
+            type: object
+            properties:
+                date:
+                    type: string
+                revenueCents:
+                    type: string
+                orders:
+                    type: string
+        beershop.v1.StylesReply:
+            type: object
+            properties:
+                styles:
+                    type: array
+                    items:
+                        type: string
+        beershop.v1.TopProduct:
+            type: object
+            properties:
+                productId:
+                    type: string
+                name:
+                    type: string
+                quantity:
+                    type: string
+                revenueCents:
+                    type: string
+        beershop.v1.UpdateAddressRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                recipient:
+                    type: string
+                phone:
+                    type: string
+                province:
+                    type: string
+                city:
+                    type: string
+                detail:
+                    type: string
+                postalCode:
+                    type: string
+                isDefault:
+                    type: boolean
+        beershop.v1.UpdateCartItemRequest:
+            type: object
+            properties:
+                productId:
+                    type: string
+                quantity:
+                    type: integer
+                    format: int32
+        beershop.v1.UpdateOrderStatusRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                status:
+                    type: string
+        beershop.v1.UpdateProductRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                sku:
+                    type: string
+                name:
+                    type: string
+                slug:
+                    type: string
+                subtitle:
+                    type: string
+                description:
+                    type: string
+                story:
+                    type: string
+                style:
+                    type: string
+                origin:
+                    type: string
+                abv:
+                    type: number
+                    format: double
+                ibu:
+                    type: integer
+                    format: int32
+                volumeMl:
+                    type: integer
+                    format: int32
+                priceCents:
+                    type: string
+                compareAtPriceCents:
+                    type: string
+                stock:
+                    type: integer
+                    format: int32
+                imageUrl:
+                    type: string
+                galleryUrls:
+                    type: array
+                    items:
+                        type: string
+                featured:
+                    type: boolean
+                status:
+                    type: string
+                rating:
+                    type: number
+                    format: double
+        beershop.v1.UpdateUserActiveRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                active:
+                    type: boolean
+        beershop.v1.User:
+            type: object
+            properties:
+                id:
+                    type: string
+                email:
+                    type: string
+                name:
+                    type: string
+                role:
+                    type: string
+                active:
+                    type: boolean
+                createdAt:
+                    type: string
+        beershop.v1.UserReply:
+            type: object
+            properties:
+                user:
+                    $ref: '#/components/schemas/beershop.v1.User'
+tags:
+    - name: AddressService
+    - name: AdminService
+    - name: AuthService
+    - name: CartService
+    - name: CatalogService
+    - name: OrderService
