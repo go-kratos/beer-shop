@@ -141,6 +141,7 @@ node scripts/smoke.mjs
 
 ## 文档
 
+- [完整架构说明](docs/architecture.md)
 - [架构设计](docs/design_cn.md)
 - [API 与业务契约](docs/refactor-contract.md)
 - [部署指南](deploy/README.md)

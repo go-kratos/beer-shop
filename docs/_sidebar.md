@@ -1,4 +1,5 @@
 * [Beer Shop 文档](README.md)
+* [完整架构说明](architecture.md)
 * [架构设计](design_cn.md)
 * [API 与业务契约](refactor-contract.md)
 * [版本矩阵](versions.md)
