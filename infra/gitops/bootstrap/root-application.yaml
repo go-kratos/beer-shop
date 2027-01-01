@@ -1,0 +1,29 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: beer-shop-root
+  namespace: argocd
+  labels:
+    app.kubernetes.io/name: beer-shop-root
+    app.kubernetes.io/part-of: beer-shop
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/go-kratos/beer-shop.git
+    targetRevision: main
+    path: infra/gitops/bootstrap
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m

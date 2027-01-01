@@ -1,0 +1,153 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  labels:
+    app.kubernetes.io/name: api
+spec:
+  # 自动迁移与 seed 在进程启动时执行，单副本可避免并发初始化。
+  replicas: 1
+  revisionHistoryLimit: 3
+  strategy:
+    # dev 环境优先避免新旧副本同时迁移数据库。
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: api
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: api
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: api
+          image: beer-shop-api
+          imagePullPolicy: IfNotPresent
+          args:
+            - -conf
+            - /app/configs
+          ports:
+            - name: http
+              containerPort: 8000
+              protocol: TCP
+            - name: grpc
+              containerPort: 9000
+              protocol: TCP
+          env:
+            - name: POSTGRES_DB
+              value: beer_shop
+            - name: POSTGRES_USER
+              value: beer_shop
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: beer-shop-secrets
+                  key: postgres-password
+            # Kubernetes 会先展开上面已声明的变量，密码不写入清单。
+            - name: KRATOS_DATABASE_SOURCE
+              value: host=postgres port=5432 user=$(POSTGRES_USER) password=$(POSTGRES_PASSWORD) dbname=$(POSTGRES_DB) sslmode=disable
+            - name: KRATOS_REDIS_ADDR
+              value: redis:6379
+            - name: KRATOS_REDIS_ENABLED
+              value: "true"
+            - name: KRATOS_AUTH_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: beer-shop-secrets
+                  key: auth-jwt-secret
+            - name: KRATOS_AUTH_JWT_ISSUER
+              value: beer-shop
+            - name: KRATOS_AUTH_JWT_AUDIENCE
+              value: beer-shop-web
+            # 启动时自动执行数据库迁移及幂等 seed。
+            - name: KRATOS_SEED_ADMIN_EMAIL
+              value: admin@beer.shop
+            - name: KRATOS_SEED_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: beer-shop-secrets
+                  key: seed-admin-password
+            - name: KRATOS_SEED_DEMO_EMAIL
+              value: demo@beer.shop
+            - name: KRATOS_SEED_DEMO_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: beer-shop-secrets
+                  key: seed-demo-password
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 60
+          readinessProbe:
+            # readyz 同时检查数据库连接是否可用。
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        # 唯一可写的临时目录有独立容量上限。
+        - name: tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 16Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+  labels:
+    app.kubernetes.io/name: api
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: api
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http
+      protocol: TCP
+    - name: grpc
+      port: 9000
+      targetPort: grpc
+      protocol: TCP
+      appProtocol: kubernetes.io/h2c

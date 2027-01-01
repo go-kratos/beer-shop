@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: EventSource
+metadata:
+  name: github
+  namespace: argo-events
+spec:
+  service:
+    ports:
+      - name: webhook
+        port: 12000
+        targetPort: 12000
+  github:
+    # push 是事件名，Sensor 的 eventName 必须保持一致。
+    push:
+      repositories:
+        - owner: go-kratos
+          names: [beer-shop]
+      webhook:
+        endpoint: /push
+        port: "12000"
+        method: POST
+        url: https://webhook.beer-shop.local
+      events: [push]
+      # 由 configure-webhook.sh 手工注册 hook；不把 repo 写权限交给事件控制器。
+      webhookSecret:
+        name: beer-shop-ci-secrets
+        key: github-webhook-secret
+      insecure: false
+      active: true
+      contentType: json

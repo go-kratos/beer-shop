@@ -147,3 +147,10 @@ fabric.properties
 **/node_modules/
 **/dist/
 *.log
+
+# Local infrastructure credentials and kubeconfigs
+infra/bootstrap/config.env
+infra/bootstrap/secrets.env
+infra/bootstrap/*.kubeconfig
+infra/bootstrap/k3s-*.yaml
+**/*.tmp

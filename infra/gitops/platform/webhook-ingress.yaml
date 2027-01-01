@@ -1,0 +1,24 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: github-eventsource
+  namespace: argo-events
+  annotations:
+    # 由真实公网域名和证书替换；GitHub 不会接受自签名证书。
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts: [webhook.beer-shop.local]
+      secretName: webhook-tls
+  rules:
+    - host: webhook.beer-shop.local
+      http:
+        paths:
+          - path: /push
+            pathType: Exact
+            backend:
+              service:
+                name: github-eventsource-svc
+                port:
+                  number: 12000

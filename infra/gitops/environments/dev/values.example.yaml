@@ -1,0 +1,31 @@
+# 此文件仅记录常用环境参数，不会被 Kustomize 自动加载。
+# 修改实际清单后应提交回 Git，由 ArgoCD 自动同步。
+namespace: beer-shop
+repository: https://github.com/go-kratos/beer-shop.git
+revision: main
+
+images:
+  registry: registry.infra.svc.cluster.local:5000
+  apiName: beer-shop-api
+  webName: beer-shop-web
+  bootstrapTag: sha-bootstrap
+
+exposure:
+  # 可选 ingress 或 loadbalancer，默认 ingress。
+  mode: ingress
+  host: beer-shop.local
+
+storage:
+  # 空字符串表示不设置 storageClassName，使用 k3s 默认 local-path。
+  className: ""
+  postgresSize: 2Gi
+  redisSize: 1Gi
+
+secret:
+  # 敏感值由管理员在集群中单独创建，不在 values 中保存。
+  name: beer-shop-secrets
+  requiredKeys:
+    - postgres-password
+    - auth-jwt-secret
+    - seed-admin-password
+    - seed-demo-password

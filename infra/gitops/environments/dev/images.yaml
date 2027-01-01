@@ -1,0 +1,38 @@
+# 内置镜像转换器：业务镜像标签由持续集成工作流修改此文件。
+# 每个文档使用 ImageTagTransformer 要求的 imageTag 字段。
+apiVersion: builtin
+kind: ImageTagTransformer
+metadata:
+  name: beer-shop-api-image
+imageTag:
+  name: beer-shop-api
+  newName: registry.infra.svc.cluster.local:5000/beer-shop-api
+  newTag: sha-bootstrap
+---
+apiVersion: builtin
+kind: ImageTagTransformer
+metadata:
+  name: beer-shop-web-image
+imageTag:
+  name: beer-shop-web
+  newName: registry.infra.svc.cluster.local:5000/beer-shop-web
+  newTag: sha-bootstrap
+---
+# 基础服务也在这里固定版本，避免工作负载中出现分散的标签。
+apiVersion: builtin
+kind: ImageTagTransformer
+metadata:
+  name: postgres-image
+imageTag:
+  name: postgres
+  newName: postgres
+  newTag: 19.0-alpine
+---
+apiVersion: builtin
+kind: ImageTagTransformer
+metadata:
+  name: redis-image
+imageTag:
+  name: redis
+  newName: redis
+  newTag: 8.12.2-alpine

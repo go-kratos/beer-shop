@@ -13,6 +13,26 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  infra:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.27.5'
+          cache: true
+      - name: Test service change detection and GitOps updates
+        run: |
+          sh infra/cicd/tests/detect-services_test.sh
+          sh infra/cicd/tests/update-gitops_test.sh
+      - name: Validate infrastructure scripts
+        run: sh -n infra/cicd/scripts/*.sh infra/cicd/tests/*.sh infra/scripts/*.sh infra/k3s/*.sh
+      - name: Build all GitOps manifests
+        run: |
+          go run sigs.k8s.io/kustomize/kustomize/v5@v5.8.3 build infra/gitops/platform >/dev/null
+          go run sigs.k8s.io/kustomize/kustomize/v5@v5.8.3 build infra/gitops/environments/dev >/dev/null
+          go run sigs.k8s.io/kustomize/kustomize/v5@v5.8.3 build infra/gitops/bootstrap >/dev/null
+
   verify:
     runs-on: ubuntu-latest
     steps:

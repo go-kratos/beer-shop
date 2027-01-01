@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: beer-shop
+  labels:
+    app.kubernetes.io/name: beer-shop
+    # 按 restricted 基线约束本环境中的所有 Pod。
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted

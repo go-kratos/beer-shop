@@ -1,0 +1,21 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Workflow
+metadata:
+  generateName: beer-shop-bootstrap-
+  namespace: argo
+  labels:
+    app.kubernetes.io/name: beer-shop-bootstrap
+spec:
+  workflowTemplateRef:
+    name: beer-shop-ci
+  arguments:
+    parameters:
+      # 首次部署强制分析为 API/Web 全量构建。
+      - name: before
+        value: "0000000000000000000000000000000000000000"
+      - name: after
+        value: main
+      - name: branch
+        value: main
+      - name: repository
+        value: go-kratos/beer-shop

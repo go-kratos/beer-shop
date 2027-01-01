@@ -1,0 +1,28 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# 所有名称空间内资源统一进入 dev 环境。
+namespace: beer-shop
+
+labels:
+  - includeSelectors: true
+    includeTemplates: true
+    pairs:
+      app.kubernetes.io/part-of: beer-shop
+
+resources:
+  - namespace.yaml
+  - postgres.yaml
+  - redis.yaml
+  - api.yaml
+  - web.yaml
+  # 默认通过 k3s 自带的 Traefik 暴露 Web。
+  - ingress.yaml
+
+# 镜像名称和标签只在独立转换器中维护，便于 CI 工作流更新。
+transformers:
+  - images.yaml
+
+# 如需改用 LoadBalancer，取消下面两行的注释；组件会移除 Ingress。
+# components:
+#   - components/loadbalancer

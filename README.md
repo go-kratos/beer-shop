@@ -145,6 +145,8 @@ node scripts/smoke.mjs
 - [API 与业务契约](docs/refactor-contract.md)
 - [部署指南](deploy/README.md)
 - [版本矩阵](docs/versions.md)
+- [基础设施与 CI/CD](infra/README.md)
+- [基础设施验证记录](infra/VERIFICATION.md)
 - [最终验证记录](docs/verification.md)
 - [前端说明](web/README.md)
 

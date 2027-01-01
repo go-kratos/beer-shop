@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: argo
+  labels:
+    app.kubernetes.io/part-of: beer-shop-platform
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: argo-events
+  labels:
+    app.kubernetes.io/part-of: beer-shop-platform
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: infra
+  labels:
+    app.kubernetes.io/part-of: beer-shop-platform
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: beer-shop
+  labels:
+    app.kubernetes.io/part-of: beer-shop

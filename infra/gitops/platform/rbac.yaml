@@ -1,0 +1,74 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: beer-shop-ci
+  namespace: argo
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: beer-shop-ci
+  namespace: argo
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["get"]
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    verbs: ["get", "create", "update"]
+  - apiGroups: ["argoproj.io"]
+    resources: ["workflowtaskresults"]
+    verbs: ["create", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: beer-shop-ci
+  namespace: argo
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: beer-shop-ci
+subjects:
+  - kind: ServiceAccount
+    name: beer-shop-ci
+    namespace: argo
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: beer-shop-sensor
+  namespace: argo-events
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: beer-shop-sensor
+  namespace: argo
+rules:
+  - apiGroups: ["argoproj.io"]
+    resources: ["workflows", "workflowtemplates"]
+    verbs: ["create", "get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: beer-shop-sensor
+  namespace: argo
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: beer-shop-sensor
+subjects:
+  - kind: ServiceAccount
+    name: beer-shop-sensor
+    namespace: argo-events
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: beer-shop-ci-lock
+  namespace: argo
+data:
+  # 同一时刻只允许一个工作流修改 GitOps tag。
+  gitops: "1"

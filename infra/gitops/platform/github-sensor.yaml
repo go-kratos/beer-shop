@@ -1,0 +1,55 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Sensor
+metadata:
+  name: github
+  namespace: argo-events
+spec:
+  template:
+    serviceAccountName: beer-shop-sensor
+  dependencies:
+    - name: github-push
+      eventSourceName: github
+      eventName: push
+      filters:
+        data:
+          - path: headers.X-Github-Event
+            type: string
+            value: [push]
+          - path: body.ref
+            type: string
+            value: [refs/heads/main]
+  triggers:
+    - template:
+        name: beer-shop-ci
+        argoWorkflow:
+          operation: submit
+          source:
+            resource:
+              apiVersion: argoproj.io/v1alpha1
+              kind: Workflow
+              metadata:
+                generateName: beer-shop-ci-
+              spec:
+                arguments:
+                  parameters:
+                    - name: before
+                      value: ""
+                    - name: after
+                      value: ""
+                    - name: branch
+                      value: main
+                    - name: repository
+                      value: go-kratos/beer-shop
+                workflowTemplateRef:
+                  name: beer-shop-ci
+          parameters:
+            - src:
+                dependencyName: github-push
+                dataKey: body.before
+              dest: spec.arguments.parameters.0.value
+            - src:
+                dependencyName: github-push
+                dataKey: body.after
+              dest: spec.arguments.parameters.1.value
+      retryStrategy:
+        steps: 3

@@ -1,0 +1,11 @@
+apiVersion: argoproj.io/v1alpha1
+kind: EventBus
+metadata:
+  name: default
+  namespace: argo-events
+spec:
+  nats:
+    native:
+      # 官方 native EventBus 最小副本数为 3；单节点也允许它们落在同一节点。
+      replicas: 3
+      auth: token

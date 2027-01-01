@@ -1,0 +1,19 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: beer-shop
+  labels:
+    app.kubernetes.io/name: web
+  # k3s 默认由 Traefik 处理 Ingress，无需额外 ingressClassName。
+spec:
+  rules:
+    - host: beer-shop.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web
+                port:
+                  name: http

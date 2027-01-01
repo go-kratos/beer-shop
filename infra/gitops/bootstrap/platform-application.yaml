@@ -1,0 +1,33 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: beer-shop-platform
+  namespace: argocd
+  labels:
+    app.kubernetes.io/name: beer-shop-platform
+    app.kubernetes.io/part-of: beer-shop
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/go-kratos/beer-shop.git
+    targetRevision: main
+    # 平台清单由独立任务维护，本 Application 只负责指向该目录。
+    path: infra/gitops/platform
+  destination:
+    server: https://kubernetes.default.svc
+    # 平台资源在清单中显式选择 argo 或 infra，此处仅为 ArgoCD 默认命名空间。
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m

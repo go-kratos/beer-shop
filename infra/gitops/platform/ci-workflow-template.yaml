@@ -1,0 +1,239 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: beer-shop-ci
+  namespace: argo
+spec:
+  entrypoint: pipeline
+  serviceAccountName: beer-shop-ci
+  securityContext:
+    fsGroup: 1000
+    fsGroupChangePolicy: OnRootMismatch
+  activeDeadlineSeconds: 7200
+  ttlStrategy:
+    secondsAfterCompletion: 3600
+  podGC:
+    strategy: OnWorkflowCompletion
+  synchronization:
+    semaphores:
+      - configMapKeyRef:
+          name: beer-shop-ci-lock
+          key: gitops
+  arguments:
+    parameters:
+      - name: before
+        value: "0000000000000000000000000000000000000000"
+      - name: after
+        value: main
+      - name: branch
+        value: main
+      - name: repository
+        value: go-kratos/beer-shop
+      - name: gitServer
+        value: https://github.com
+      - name: gitopsPushUrl
+        value: ""
+      - name: gitopsDryRun
+        value: "0"
+  volumeClaimTemplates:
+    - metadata:
+        name: workdir
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests:
+            storage: 20Gi
+  templates:
+    - name: pipeline
+      steps:
+        - - name: checkout
+            template: checkout
+            arguments:
+              parameters:
+                - name: repository
+                  value: "{{workflow.parameters.repository}}"
+                - name: after
+                  value: "{{workflow.parameters.after}}"
+        - - name: detect
+            template: detect
+            arguments:
+              parameters:
+                - name: before
+                  value: "{{workflow.parameters.before}}"
+                - name: after
+                  value: "{{workflow.parameters.after}}"
+        # 同一内层数组的 API/Web 并行构建；无变化的镜像直接跳过。
+        - - name: build-api
+            template: build
+            when: "{{steps.detect.outputs.parameters.api}} == true"
+            arguments:
+              parameters:
+                - name: service
+                  value: api
+          - name: build-web
+            template: build
+            when: "{{steps.detect.outputs.parameters.web}} == true"
+            arguments:
+              parameters:
+                - name: service
+                  value: web
+        - - name: gitops
+            template: gitops
+            arguments:
+              parameters:
+                - name: repository
+                  value: "{{workflow.parameters.repository}}"
+                - name: branch
+                  value: "{{workflow.parameters.branch}}"
+
+    - name: checkout
+      container:
+        image: alpine/git:2.47.2
+        workingDir: /work
+        command: [sh, -c]
+        args:
+          - |
+            set -eu
+            rm -rf /work/repo /work/out
+            git clone --no-tags "{{workflow.parameters.gitServer}}/{{workflow.parameters.repository}}.git" /work/repo
+            git -C /work/repo checkout "{{workflow.parameters.after}}"
+            mkdir -p /work/out
+            printf 'sha-%s\n' "$(git -C /work/repo rev-parse --short=12 HEAD)" > /work/out/tag
+        volumeMounts:
+          - name: workdir
+            mountPath: /work
+        resources:
+          requests: {cpu: 100m, memory: 128Mi}
+          limits: {cpu: 500m, memory: 512Mi}
+
+    - name: detect
+      container:
+        image: alpine/git:2.47.2
+        workingDir: /work
+        command: [sh, -c]
+        args:
+          - |
+            set -eu
+            /scripts/detect-services.sh "{{workflow.parameters.before}}" "{{workflow.parameters.after}}" /work/repo /work/out
+            # 同时暴露 DAG 输出参数和供 GitOps 步骤使用的文件。
+            . /work/out/services.env
+            printf '%s' "$BUILD_API" > /work/out/api
+            printf '%s' "$BUILD_WEB" > /work/out/web
+            printf '%s' "$SELECTED_COUNT" > /work/out/selected-count
+            printf '%s' "$SERVICES" > /work/out/services
+        volumeMounts:
+          - name: workdir
+            mountPath: /work
+          - name: scripts
+            mountPath: /scripts
+            readOnly: true
+      outputs:
+        parameters:
+          - name: api
+            valueFrom: {path: /work/out/api}
+          - name: web
+            valueFrom: {path: /work/out/web}
+          - name: selectedCount
+            valueFrom: {path: /work/out/selected-count}
+          - name: services
+            valueFrom: {path: /work/out/services}
+
+    - name: build
+      inputs:
+        parameters:
+          - name: service
+      container:
+        image: quay.io/containers/buildah:v1.46.1-immutable
+        workingDir: /work/repo
+        command: [sh, -c]
+        args:
+          - |
+            set -eu
+            SERVICE="{{inputs.parameters.service}}"
+            TAG=$(cat /work/out/tag)
+            IMAGE="registry.infra.svc.cluster.local:5000/beer-shop-${SERVICE}:${TAG}"
+            # 让临时目录与 /work/repo 位于同一真实文件系统，避免嵌套 overlay。
+            export TMPDIR=/work/.buildah-tmp
+            mkdir -p "$TMPDIR" /home/build/.local/share/containers
+            # dev 使用受限构建 Pod 内的 privileged Buildah 完成 RUN 和 push。
+            buildah --tls-verify=false --storage-driver=vfs build --isolation=chroot --format=docker \
+              -f "deploy/build/${SERVICE}.Dockerfile" -t "$IMAGE" .
+            buildah --storage-driver=vfs push --tls-verify=false "$IMAGE"
+            echo "已推送 $IMAGE"
+        env:
+          - name: HOME
+            value: /home/build
+          - name: STORAGE_DRIVER
+            value: vfs
+          - name: BUILDAH_ISOLATION
+            value: chroot
+        securityContext:
+          runAsUser: 0
+          runAsGroup: 0
+          runAsNonRoot: false
+          # 仅 dev CI 构建容器使用 privileged；业务工作负载不继承此权限。
+          privileged: true
+          allowPrivilegeEscalation: true
+          seccompProfile:
+            # 实测 RuntimeDefault 会拒绝 Buildah 必需的 CLONE_NEWUSER；
+            # 仅放开 CI 构建 Pod，不放宿主机、SYS_ADMIN 或 privileged。
+            type: Unconfined
+          capabilities:
+            drop: [ALL]
+            add: [CHOWN, DAC_OVERRIDE, FOWNER, FSETID, KILL, NET_BIND_SERVICE, SETFCAP, SETGID, SETPCAP, SETUID, SYS_CHROOT]
+        volumeMounts:
+          - name: workdir
+            mountPath: /work
+          - name: build-home
+            mountPath: /home/build
+          - name: build-tmp
+            mountPath: /var/tmp
+        resources:
+          requests: {cpu: 500m, memory: 1Gi}
+          limits: {cpu: 2, memory: 4Gi}
+      volumes:
+        - name: build-home
+          emptyDir: {}
+        - name: build-tmp
+          emptyDir: {}
+
+    - name: gitops
+      inputs:
+        parameters:
+          - name: repository
+          - name: branch
+      container:
+        image: alpine/git:2.47.2
+        workingDir: /work
+        command: [sh, -c]
+        args:
+          - |
+            set -eu
+            /scripts/update-gitops.sh /work/repo /work/out/services.env "$(cat /work/out/tag)" "{{inputs.parameters.branch}}"
+        env:
+          - name: GITHUB_TOKEN
+            valueFrom:
+              secretKeyRef:
+                name: beer-shop-ci-secrets
+                key: github-token
+          - name: GITHUB_REPOSITORY
+            value: "{{inputs.parameters.repository}}"
+          - name: GITOPS_PUSH_URL
+            value: "{{workflow.parameters.gitopsPushUrl}}"
+          - name: GITOPS_DRY_RUN
+            value: "{{workflow.parameters.gitopsDryRun}}"
+        volumeMounts:
+          - name: workdir
+            mountPath: /work
+          - name: scripts
+            mountPath: /scripts
+            readOnly: true
+        resources:
+          requests: {cpu: 100m, memory: 128Mi}
+          limits: {cpu: 500m, memory: 512Mi}
+
+  volumes:
+    - name: scripts
+      configMap:
+        name: beer-shop-ci-scripts
+        defaultMode: 493

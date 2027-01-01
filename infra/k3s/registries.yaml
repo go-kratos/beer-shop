@@ -1,0 +1,10 @@
+# k3s 单节点开发环境：允许访问集群内 HTTP registry。
+# 生产环境请改为带 TLS 和身份认证的外部 registry，并删除此配置。
+mirrors:
+  registry.infra.svc.cluster.local:5000:
+    endpoint:
+      - http://127.0.0.1:30050
+configs:
+  registry.infra.svc.cluster.local:5000:
+    tls:
+      insecure_skip_verify: true
